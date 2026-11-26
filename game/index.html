@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SOLSTICE WING — Caldera Straits Flight Sim</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.module.min.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="app">
+    <canvas id="scene-canvas"></canvas>
+    <canvas id="hud-canvas"></canvas>
+
+    <!-- Top Flight Telemetry Bar -->
+    <header id="hud-top" class="hud-layer">
+      <div id="radar-pod" class="glass-pod">
+        <div class="pod-header">
+          <span class="pod-tag">NAV RADAR</span>
+          <span id="radar-scale" class="pod-sub">3.5 NM</span>
+        </div>
+        <canvas id="radar-canvas" width="168" height="142"></canvas>
+        <div class="radar-footer">
+          <span id="radar-wind">WIND 240° 06 KT</span>
+          <span id="radar-divert">RWY27 1.4 NM</span>
+        </div>
+      </div>
+
+      <div id="mission-pod" class="glass-pod">
+        <div class="mission-row">
+          <span id="mission-badge" class="badge-amber">SORTIE 01</span>
+          <span id="mission-title" class="mission-name">CANYON RING RUN</span>
+          <span id="mission-timer" class="mono-strong">01:42</span>
+        </div>
+        <div class="compass-strip">
+          <span class="compass-label">HDG</span>
+          <span id="hud-hdg-val" class="compass-value">274°</span>
+          <span id="hud-hdg-card" class="compass-card">W</span>
+          <span class="sep">|</span>
+          <span id="mission-goal" class="mission-goal">GATE 4/8 · THREAD SUSPENSION BRIDGE</span>
+        </div>
+        <div class="progress-track">
+          <div id="mission-progress-fill" class="progress-fill" style="width: 50%"></div>
+        </div>
+      </div>
+
+      <div id="radio-pod" class="glass-pod">
+        <div class="pod-header">
+          <span class="pod-tag">COMMS · 121.8</span>
+          <span id="score-readout" class="score-pill">1,850 PTS</span>
+        </div>
+        <div id="radio-feed" class="radio-feed"></div>
+        <div id="cam-strip" class="cam-strip">
+          <button data-cam="chase" class="cam-btn active">1 CHASE</button>
+          <button data-cam="cockpit" class="cam-btn">2 COCKPIT</button>
+          <button data-cam="landing" class="cam-btn">3 FLARE</button>
+          <button id="btn-hangar" class="cam-btn">M HANGAR</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Alert Banner (Stall / Bingo Fuel / Overheat / ILS Glideslope) -->
+    <div id="alert-banner" class="alert-banner hidden"></div>
+
+    <!-- Bottom Flight & Systems Pods -->
+    <footer id="hud-bottom" class="hud-layer">
+      <div id="flight-pod" class="glass-pod">
+        <div class="pod-header">
+          <span class="pod-tag">FLIGHT · SW-9 SHEARWATER</span>
+          <span id="discipline-badge" class="badge-green">OPTIMAL CORNER</span>
+        </div>
+        <div class="metric-grid-3">
+          <div class="metric-box">
+            <span class="m-label">AIRSPEED</span>
+            <span id="hud-ias" class="m-val">168<small>KT</small></span>
+          </div>
+          <div class="metric-box">
+            <span class="m-label">ALTITUDE</span>
+            <span id="hud-alt" class="m-val">840<small>FT</small></span>
+          </div>
+          <div class="metric-box">
+            <span class="m-label">VSI</span>
+            <span id="hud-vsi" class="m-val">+120<small>FPM</small></span>
+          </div>
+        </div>
+        <div class="discipline-row">
+          <span>AOA <strong id="hud-aoa">5.8°</strong></span>
+          <span>LOAD <strong id="hud-gload">+2.1G</strong></span>
+          <span>ENGY <strong id="hud-energy">+4 KT/S</strong></span>
+          <span>THR <strong id="hud-thr">78%</strong></span>
+        </div>
+        <div class="config-chips">
+          <span id="chip-flaps" class="chip">FLAPS 0°</span>
+          <span id="chip-gear" class="chip">GEAR UP</span>
+          <span id="chip-brake" class="chip">BRAKE OFF</span>
+          <span id="chip-ils" class="chip hidden">ILS LOCK</span>
+        </div>
+      </div>
+
+      <div id="controls-strip" class="glass-pod controls-strip">
+        <span><b>W/S</b> Pitch</span>
+        <span><b>A/D</b> Roll</span>
+        <span><b>Q/E</b> Yaw</span>
+        <span><b>Shift/Ctrl</b> Throttle</span>
+        <span><b>V</b> Flaps</span>
+        <span><b>G</b> Gear</span>
+        <span><b>B</b> Airbrake</span>
+        <span><b>Space</b> Drop/Scan</span>
+        <span><b>C</b> Camera</span>
+      </div>
+
+      <div id="systems-pod" class="glass-pod">
+        <div class="pod-header">
+          <span class="pod-tag">SYSTEMS &amp; SORTIE</span>
+          <span id="divert-status" class="badge-cyan">DIVERT OK</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-label">FUEL</span>
+          <div class="bar-track"><div id="bar-fuel" class="bar-fill fill-amber" style="width: 68%"></div></div>
+          <span id="val-fuel" class="bar-val">68% · 5.4m</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-label">EGT</span>
+          <div class="bar-track"><div id="bar-egt" class="bar-fill fill-cyan" style="width: 64%"></div></div>
+          <span id="val-egt" class="bar-val">710°C</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-label">FRAME</span>
+          <div class="bar-track"><div id="bar-frame" class="bar-fill fill-green" style="width: 100%"></div></div>
+          <span id="val-frame" class="bar-val">100%</span>
+        </div>
+        <div class="systems-footer">
+          <span id="hud-papi">PAPI: —</span>
+          <span id="hud-divert-fuel">REQ RWY27: 11%</span>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Hangar / Sortie Briefing & Loadout Overlay -->
+    <section id="hangar-overlay" class="modal-overlay hidden">
+      <div class="hangar-shell">
+        <div class="hangar-top">
+          <div>
+            <div class="eyebrow">CALDERA STRAITS FLIGHT OPERATIONS · SW-9 SHEARWATER</div>
+            <h1 class="hangar-title">SOLSTICE WING</h1>
+            <p class="hangar-sub">Throttle-disciplined 6-DOF bush &amp; canyon flight sim. Choose your sortie and fuel-weight configuration before departure.</p>
+          </div>
+          <div class="hangar-airfield-box">
+            <div class="af-row"><span>AIRFIELD</span><strong>CALDERA FIELD · RWY 27</strong></div>
+            <div class="af-row"><span>ELEVATION</span><strong>59 FT · 3,020 FT CONCRETE</strong></div>
+            <div class="af-row"><span>SURFACE WIND</span><strong id="hangar-wind">240° AT 06 KT</strong></div>
+            <div class="af-row"><span>AVIONICS</span><strong>3D COCKPIT · ILS · PAPI</strong></div>
+          </div>
+        </div>
+
+        <div class="hangar-columns">
+          <div class="hangar-missions">
+            <div class="section-label">SELECT SORTIE (4 DISTINCT GOALS)</div>
+            <div id="mission-cards" class="mission-cards"></div>
+          </div>
+
+          <div class="hangar-loadout">
+            <div class="section-label">SORTIE LOADOUT &amp; DECISIONS</div>
+            <div id="loadout-cards" class="loadout-cards"></div>
+            <div class="loadout-stats" id="loadout-summary"></div>
+            <button id="btn-launch-sortie" class="launch-btn">LAUNCH SORTIE FROM CALDERA FIELD</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Touchdown / Sortie Debrief / Crash Forensics Overlay -->
+    <section id="debrief-overlay" class="modal-overlay hidden">
+      <div class="debrief-card">
+        <div class="debrief-head">
+          <div>
+            <div id="debrief-eyebrow" class="eyebrow">CALDERA FIELD · RUNWAY 27 TOUCHDOWN TELEMETRY</div>
+            <h2 id="debrief-title" class="debrief-title">SORTIE COMPLETE — BUTTER LANDING</h2>
+            <p id="debrief-subtitle" class="debrief-sub">Flared cleanly into ground effect on Runway 27 centerline with gear locked and reserve fuel intact.</p>
+          </div>
+          <div id="debrief-grade" class="grade-seal grade-s">S</div>
+        </div>
+
+        <div id="debrief-metrics" class="debrief-metrics"></div>
+        <div id="debrief-breakdown" class="debrief-breakdown"></div>
+
+        <div class="debrief-actions">
+          <button id="btn-retry-sortie" class="action-btn primary">FLY AGAIN</button>
+          <button id="btn-next-sortie" class="action-btn">NEXT SORTIE</button>
+          <button id="btn-open-hangar" class="action-btn">HANGAR &amp; LOADOUT</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

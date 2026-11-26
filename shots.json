@@ -1,0 +1,22 @@
+[
+  {
+    "file": "01_chase_canyon_run.jpg",
+    "query": "?shot=chase_canyon",
+    "label": "Chase view over Caldera Canyon threading target rings"
+  },
+  {
+    "file": "02_cockpit_runway_approach.jpg",
+    "query": "?shot=cockpit_ils",
+    "label": "3D cockpit view on Runway 27 crosswind ILS final with PAPI lights"
+  },
+  {
+    "file": "03_sortie_briefing_hangar.jpg",
+    "query": "?shot=hangar_briefing",
+    "label": "Caldera Airfield hangar briefing with 4 sorties and fuel/airframe loadout"
+  },
+  {
+    "file": "04_landing_flare_debrief.jpg",
+    "query": "?shot=landing_debrief",
+    "label": "Runway 27 touchdown rollout and Grade S landing/fuel/airframe debrief"
+  }
+]
