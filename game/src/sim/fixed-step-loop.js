@@ -47,7 +47,6 @@ export class FixedStepLoop {
     if (!this.running) return;
     const rawDt = Math.min(0.1, Math.max(0, (nowMs - this.lastTimeMs) / 1000));
     this.lastTimeMs = nowMs;
-
     if (!this.paused) {
       this.accumulator = Math.min(this.maxAccum, this.accumulator + rawDt);
       while (this.accumulator >= this.fixedDt) {
@@ -56,7 +55,6 @@ export class FixedStepLoop {
         this.tickCount += 1;
       }
     }
-
     this.renderFn(this.accumulator / this.fixedDt);
     this.rafId = requestAnimationFrame(this._onFrame);
   }

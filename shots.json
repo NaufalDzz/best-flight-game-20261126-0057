@@ -2,21 +2,21 @@
   {
     "file": "01_chase_canyon_run.jpg",
     "query": "?shot=chase_canyon",
-    "label": "Chase view over Caldera Canyon threading target rings"
+    "label": "3/4 canyon chase view banking toward Target Ring 3 & Redrock Suspension Bridge"
   },
   {
     "file": "02_cockpit_runway_approach.jpg",
     "query": "?shot=cockpit_ils",
-    "label": "3D cockpit view on Runway 27 crosswind ILS final with PAPI lights"
+    "label": "Physically lit 3D cockpit on Stormbreak Runway 27 crosswind ILS final with PAPI"
   },
   {
-    "file": "03_sortie_briefing_hangar.jpg",
-    "query": "?shot=hangar_briefing",
-    "label": "Caldera Airfield hangar briefing with 4 sorties and fuel/airframe loadout"
+    "file": "03_wildfire_airdrop_tactics.jpg",
+    "query": "?shot=wildfire_drop",
+    "label": "Alpine Wildfire water-retardant drop pass with EGT, fuel divert & 4-zone telemetry"
   },
   {
-    "file": "04_landing_flare_debrief.jpg",
+    "file": "04_touchdown_flare_debrief.jpg",
     "query": "?shot=landing_debrief",
-    "label": "Runway 27 touchdown rollout and Grade S landing/fuel/airframe debrief"
+    "label": "Runway 27 golden-hour touchdown rollout with tire smoke and Grade S glidepath debrief"
   }
 ]
